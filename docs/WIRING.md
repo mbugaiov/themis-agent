@@ -53,6 +53,8 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
             --seat review --agent Themis || true
 ```
 
+The wrapper also writes `review.stream.jsonl` when `--stream-out` is passed. CI uploads `usage.json` and `review.md`. The stream file stays on the runner.
+
 **Do not** hardcode individual `review-rules/NN-*.md` paths in consumer prompts —
 the builder loads the whole pack.
 

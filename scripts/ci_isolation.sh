@@ -140,6 +140,11 @@ EOF
     --err-out isolation.err \
     --seat isolation --agent Themis || true
   rm -f isolation-prompt.txt
+  if [[ ! -s isolation-usage.json ]]; then
+    python3 "$THEMIS_ROOT/scripts/record_usage.py" \
+      --seat isolation --agent Themis --out isolation-usage.json \
+      --reason "isolation meter was not written"
+  fi
   if [[ -s isolation.err ]]; then
     echo "----- isolation LLM stderr -----"
     cat isolation.err

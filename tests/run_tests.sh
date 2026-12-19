@@ -361,6 +361,10 @@ grep -q 'CURSOR_API_KEY unset' .github/workflows/code-review.yml \
   && grep -q 'usage.json' .github/workflows/code-review.yml \
   && ok "no-secret review path still writes usage.json" \
   || no "no-secret review path must write usage.json"
+grep -q 'isolation-usage.json' scripts/ci_isolation.sh \
+  && grep -q 'isolation-usage.json' .github/workflows/code-review.yml \
+  && ok "isolation skip and upload keep isolation-usage.json" \
+  || no "isolation must write and upload isolation-usage.json"
 rm -rf "$USAGE_TMP"
 
 echo "== central review-rules pack =="
