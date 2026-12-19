@@ -357,6 +357,10 @@ PY
 grep -q 'run_metered_review.sh' docs/WIRING.md \
   && ok "WIRING documents the metered review wrapper" \
   || no "WIRING must document run_metered_review.sh"
+grep -q 'CURSOR_API_KEY unset' .github/workflows/code-review.yml \
+  && grep -q 'usage.json' .github/workflows/code-review.yml \
+  && ok "no-secret review path still writes usage.json" \
+  || no "no-secret review path must write usage.json"
 rm -rf "$USAGE_TMP"
 
 echo "== central review-rules pack =="

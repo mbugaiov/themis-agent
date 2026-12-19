@@ -55,6 +55,7 @@ jobs:
           ## Suggestions
           None.
           EOF
+            python3 scripts/record_usage.py --seat review --agent Themis --ticket "${{ github.event.pull_request.number }}" --out usage.json --reason "CURSOR_API_KEY unset"
           else
             git fetch origin "${BASE}" --quiet || true
             PROMPT="$(bash scripts/build_review_prompt.sh \
