@@ -59,6 +59,9 @@ if [[ "$RUN_LLM" -eq 0 || -z "${CURSOR_API_KEY:-}" ]]; then
   cat > "$OUT" <<'EOF'
 LGTM - no blocking issues found.
 EOF
+  python3 "$THEMIS_ROOT/scripts/record_usage.py" \
+    --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
+    --reason "isolation LLM skipped"
   echo "isolation (Themis): PASS (scan only)"
   exit 0
 fi
@@ -74,6 +77,9 @@ if [[ -z "$DIFF" ]]; then
   cat > "$OUT" <<'EOF'
 LGTM - no blocking issues found.
 EOF
+  python3 "$THEMIS_ROOT/scripts/record_usage.py" \
+    --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
+    --reason "isolation LLM skipped"
 else
   # Vendored skill packs blow past OS ARG_MAX for `agent -p "$PROMPT"`.
   # Prefer a control-plane-only diff; if still huge, fall back to scan-only LGTM
@@ -103,6 +109,9 @@ else
     cat > "$OUT" <<'EOF'
 LGTM - no blocking issues found.
 EOF
+    python3 "$THEMIS_ROOT/scripts/record_usage.py" \
+      --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
+      --reason "isolation LLM skipped"
     echo "isolation (Themis): PASS (scan only — diff too large for LLM argv)"
     exit 0
   fi
@@ -121,11 +130,21 @@ Diff:
 ${DIFF}
 EOF
 )"
-  REVIEW_BIN="agent"
-  command -v agent >/dev/null 2>&1 || REVIEW_BIN="cursor-agent"
-  # Pin composer-2.5 only — no fast fallback (fast is ~6× input/output).
-  # Team disabled Cursor Router Optimize For; default auto fails in CI.
-  "$REVIEW_BIN" --force --api-key "$CURSOR_API_KEY" --model composer-2.5 --output-format text -p "$PROMPT" > "$OUT" 2>isolation.err || true
+  printf '%s\n' "$PROMPT" > isolation-prompt.txt
+  # Pin lives in the wrapper: composer-2.5 only, stream-json so usage is kept.
+  bash "$THEMIS_ROOT/scripts/run_metered_review.sh" \
+    --prompt-file isolation-prompt.txt \
+    --text-out "$OUT" \
+    --usage-out isolation-usage.json \
+    --stream-out isolation.stream.jsonl \
+    --err-out isolation.err \
+    --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" || true
+  rm -f isolation-prompt.txt
+  if [[ ! -s isolation-usage.json ]]; then
+    python3 "$THEMIS_ROOT/scripts/record_usage.py" \
+      --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
+      --reason "isolation meter was not written"
+  fi
   if [[ -s isolation.err ]]; then
     echo "----- isolation LLM stderr -----"
     cat isolation.err

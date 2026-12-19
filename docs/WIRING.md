@@ -45,8 +45,15 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
             --local-rule .cursor/rules/code-review.mdc \
             --agents AGENTS.md \
             --themis-root .themis-agent)"
-          cursor-agent --force --api-key "$CURSOR_API_KEY" --output-format text -p "$PROMPT" > review.md || true
+          printf '%s\n' "$PROMPT" > review-prompt.txt
+          bash .themis-agent/scripts/run_metered_review.sh \
+            --prompt-file review-prompt.txt \
+            --text-out review.md \
+            --usage-out usage.json \
+            --seat review --agent Themis --ticket "${{ github.event.pull_request.number }}" || true
 ```
+
+The wrapper also writes `review.stream.jsonl` when `--stream-out` is passed. CI uploads `usage.json` and `review.md`. The stream file stays on the runner.
 
 **Do not** hardcode individual `review-rules/NN-*.md` paths in consumer prompts —
 the builder loads the whole pack.

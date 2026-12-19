@@ -55,6 +55,7 @@ jobs:
           ## Suggestions
           None.
           EOF
+            python3 scripts/record_usage.py --seat review --agent Themis --ticket "${{ github.event.pull_request.number }}" --out usage.json --reason "CURSOR_API_KEY unset"
           else
             git fetch origin "${BASE}" --quiet || true
             PROMPT="$(bash scripts/build_review_prompt.sh \
@@ -64,11 +65,18 @@ jobs:
               --local-rule .cursor/rules/code-review.mdc \
               --agents AGENTS.md \
               --themis-root .)"
-            REVIEW_BIN=agent
-            command -v agent >/dev/null 2>&1 || REVIEW_BIN=cursor-agent
-            # Pin composer-2.5 only — no fast fallback (cost). Optimize For disabled for team.
-            "$REVIEW_BIN" --force --api-key "$CURSOR_API_KEY" --model composer-2.5 --output-format text -p "$PROMPT" > review.md 2> review.err || true
+            printf '%s\n' "$PROMPT" > review-prompt.txt
+            # Pin lives in the wrapper: composer-2.5 only, stream-json so usage is kept.
+            bash scripts/run_metered_review.sh \
+              --prompt-file review-prompt.txt \
+              --text-out review.md \
+              --usage-out usage.json \
+              --stream-out review.stream.jsonl \
+              --err-out review.err \
+              --seat review --agent Themis \
+              --ticket "${{ github.event.pull_request.number }}" || true
             [[ -s review.md ]] || echo "Cursor review produced no output (see build log above)." > review.md
+            [[ -s usage.json ]] || python3 scripts/record_usage.py --seat review --agent Themis --ticket "${{ github.event.pull_request.number }}" --out usage.json --reason "review meter was not written"
           fi
           cat review.md
 
@@ -80,7 +88,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: review-md
-          path: review.md
+          path: |
+            review.md
+            usage.json
           retention-days: 7
 
       - name: Post review comment
@@ -156,6 +166,7 @@ jobs:
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
           BASE: ${{ github.base_ref }}
+          THEMIS_TICKET: ${{ github.event.pull_request.number }}
         run: |
           git fetch origin "${BASE}" --quiet || true
           bash scripts/ci_isolation.sh --mode engine --base "origin/${BASE}"
@@ -165,6 +176,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: isolation-review-md
-          path: isolation-review.md
+          path: |
+            isolation-review.md
+            isolation-usage.json
           retention-days: 7
           if-no-files-found: ignore

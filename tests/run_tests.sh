@@ -286,15 +286,99 @@ grep -q 'Post review comment' .github/workflows/code-review.yml \
   || no "code-review missing Post review comment"
 
 # Cursor Router Optimize For disabled for team — CI must pin an explicit model.
-grep -q -- '--model composer-2.5' .github/workflows/code-review.yml \
-  && grep -q -- '--model composer-2.5' scripts/ci_isolation.sh \
+grep -q -- '--model composer-2.5' scripts/run_metered_review.sh \
+  && grep -q 'run_metered_review.sh' .github/workflows/code-review.yml \
+  && grep -q 'run_metered_review.sh' scripts/ci_isolation.sh \
   && ok "CI pins composer-2.5 (Optimize For workaround)" \
   || no "CI missing composer-2.5 model pin"
 # Cost: never fall back to composer-2.5-fast (≈6× input/output vs composer-2.5).
 ! grep -q 'composer-2.5-fast' .github/workflows/code-review.yml \
   && ! grep -q 'composer-2.5-fast' scripts/ci_isolation.sh \
+  && ! grep -q 'composer-2.5-fast' scripts/run_metered_review.sh \
   && ok "CI never uses composer-2.5-fast" \
   || no "CI still references composer-2.5-fast"
+
+echo "== usage meter =="
+have scripts/record_usage.py
+have scripts/run_metered_review.sh
+USAGE_TMP="$(mktemp -d)"
+cat > "$USAGE_TMP/reported.jsonl" <<'EOF'
+{"type":"system","subtype":"init","model":"composer-2.5"}
+{"type":"assistant","message":{"content":[{"type":"text","text":"LGTM - no blocking issues found."}]}}
+{"type":"result","subtype":"success","result":"LGTM - no blocking issues found.","usage":{"inputTokens":11,"outputTokens":7,"cacheReadTokens":0,"cacheWriteTokens":0}}
+EOF
+python3 scripts/record_usage.py --seat review --agent Themis --stream "$USAGE_TMP/reported.jsonl" --out "$USAGE_TMP/reported.json" --text-out "$USAGE_TMP/reported.md"
+python3 - "$USAGE_TMP/reported.json" "$USAGE_TMP/reported.md" <<'PY'
+import json, sys
+rec = json.load(open(sys.argv[1]))
+text = open(sys.argv[2]).read()
+assert rec["provenance"] == "reported", rec
+assert rec["usage"]["inputTokens"] == 11, rec
+assert rec["usage"]["outputTokens"] == 7, rec
+assert "usd" not in rec, rec
+assert "LGTM" in text, text
+PY
+[[ $? -eq 0 ]] && ok "reported stream writes tokens and review text" || no "reported stream usage"
+
+printf '%s\n' '{"type":"result","usage":{}}' > "$USAGE_TMP/empty.jsonl"
+python3 scripts/record_usage.py --seat review --agent Themis --stream "$USAGE_TMP/empty.jsonl" --out "$USAGE_TMP/empty.json"
+python3 - "$USAGE_TMP/empty.json" <<'PY'
+import json, sys
+rec = json.load(open(sys.argv[1]))
+assert rec["provenance"] == "unknown" and rec["usage"] is None and rec["usd"] is None, rec
+assert rec["reason"] == "stream-json had no result.usage", rec
+PY
+[[ $? -eq 0 ]] && ok "stream without result.usage stays unknown" || no "empty stream usage"
+python3 scripts/record_usage.py --seat review --agent Themis --out "$USAGE_TMP/unknown.json"
+python3 - "$USAGE_TMP/unknown.json" <<'PY'
+import json, sys
+rec = json.load(open(sys.argv[1]))
+assert rec["provenance"] == "unknown", rec
+assert rec["usage"] is None, rec
+assert rec["usd"] is None, rec
+assert rec.get("reason"), rec
+PY
+[[ $? -eq 0 ]] && ok "missing meter stays unknown and is not a zero cost" || no "unknown usage must not become \$0"
+
+mkdir -p "$USAGE_TMP/bin"
+cat > "$USAGE_TMP/bin/agent" <<'EOF'
+#!/usr/bin/env bash
+echo '{"type":"assistant","message":{"content":[{"type":"text","text":"## Summary\nMetered."}]}}'
+echo '{"type":"result","result":"## Summary\nMetered.","usage":{"input_tokens":3,"output_tokens":2}}'
+EOF
+chmod +x "$USAGE_TMP/bin/agent"
+printf 'review this\n' > "$USAGE_TMP/prompt.txt"
+PATH="$USAGE_TMP/bin:$PATH" THEMIS_REVIEW_BIN="$USAGE_TMP/bin/agent" \
+  bash scripts/run_metered_review.sh \
+    --prompt-file "$USAGE_TMP/prompt.txt" \
+    --text-out "$USAGE_TMP/wrap.md" \
+    --usage-out "$USAGE_TMP/wrap.json" >/dev/null
+python3 - "$USAGE_TMP/wrap.json" "$USAGE_TMP/wrap.md" <<'PY'
+import json, sys
+rec = json.load(open(sys.argv[1]))
+text = open(sys.argv[2]).read()
+assert rec["provenance"] == "reported", rec
+assert rec["model"] == "composer-2.5", rec
+assert rec["usage"]["inputTokens"] == 3, rec
+assert "Metered" in text, text
+PY
+[[ $? -eq 0 ]] && ok "metered wrapper keeps review text and usage" || no "metered wrapper"
+grep -q 'run_metered_review.sh' docs/WIRING.md \
+  && ok "WIRING documents the metered review wrapper" \
+  || no "WIRING must document run_metered_review.sh"
+grep -q 'CURSOR_API_KEY unset' .github/workflows/code-review.yml \
+  && grep -q 'usage.json' .github/workflows/code-review.yml \
+  && ok "no-secret review path still writes usage.json" \
+  || no "no-secret review path must write usage.json"
+grep -q 'isolation-usage.json' scripts/ci_isolation.sh \
+  && grep -q 'isolation-usage.json' .github/workflows/code-review.yml \
+  && ok "isolation skip and upload keep isolation-usage.json" \
+  || no "isolation must write and upload isolation-usage.json"
+grep -q 'run_metered_review.sh' scripts/ci_isolation.sh \
+  && grep -q -- '--ticket "${THEMIS_TICKET:-}"' scripts/ci_isolation.sh \
+  && ok "isolation LLM path attributes usage to the ticket" \
+  || no "isolation LLM path must pass THEMIS_TICKET"
+rm -rf "$USAGE_TMP"
 
 echo "== central review-rules pack =="
 have "review-rules/README.md"
