@@ -166,6 +166,7 @@ jobs:
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
           BASE: ${{ github.base_ref }}
+          THEMIS_TICKET: ${{ github.event.pull_request.number }}
         run: |
           git fetch origin "${BASE}" --quiet || true
           bash scripts/ci_isolation.sh --mode engine --base "origin/${BASE}"

@@ -60,7 +60,7 @@ if [[ "$RUN_LLM" -eq 0 || -z "${CURSOR_API_KEY:-}" ]]; then
 LGTM - no blocking issues found.
 EOF
   python3 "$THEMIS_ROOT/scripts/record_usage.py" \
-    --seat isolation --agent Themis --out isolation-usage.json \
+    --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
     --reason "isolation LLM skipped"
   echo "isolation (Themis): PASS (scan only)"
   exit 0
@@ -78,7 +78,7 @@ if [[ -z "$DIFF" ]]; then
 LGTM - no blocking issues found.
 EOF
   python3 "$THEMIS_ROOT/scripts/record_usage.py" \
-    --seat isolation --agent Themis --out isolation-usage.json \
+    --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
     --reason "isolation LLM skipped"
 else
   # Vendored skill packs blow past OS ARG_MAX for `agent -p "$PROMPT"`.
@@ -110,7 +110,7 @@ else
 LGTM - no blocking issues found.
 EOF
     python3 "$THEMIS_ROOT/scripts/record_usage.py" \
-      --seat isolation --agent Themis --out isolation-usage.json \
+      --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
       --reason "isolation LLM skipped"
     echo "isolation (Themis): PASS (scan only — diff too large for LLM argv)"
     exit 0
@@ -142,7 +142,7 @@ EOF
   rm -f isolation-prompt.txt
   if [[ ! -s isolation-usage.json ]]; then
     python3 "$THEMIS_ROOT/scripts/record_usage.py" \
-      --seat isolation --agent Themis --out isolation-usage.json \
+      --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" --out isolation-usage.json \
       --reason "isolation meter was not written"
   fi
   if [[ -s isolation.err ]]; then

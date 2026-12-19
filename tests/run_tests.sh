@@ -320,6 +320,15 @@ assert "LGTM" in text, text
 PY
 [[ $? -eq 0 ]] && ok "reported stream writes tokens and review text" || no "reported stream usage"
 
+printf '%s\n' '{"type":"result","usage":{}}' > "$USAGE_TMP/empty.jsonl"
+python3 scripts/record_usage.py --seat review --agent Themis --stream "$USAGE_TMP/empty.jsonl" --out "$USAGE_TMP/empty.json"
+python3 - "$USAGE_TMP/empty.json" <<'PY'
+import json, sys
+rec = json.load(open(sys.argv[1]))
+assert rec["provenance"] == "unknown" and rec["usage"] is None and rec["usd"] is None, rec
+assert rec["reason"] == "stream-json had no result.usage", rec
+PY
+[[ $? -eq 0 ]] && ok "stream without result.usage stays unknown" || no "empty stream usage"
 python3 scripts/record_usage.py --seat review --agent Themis --out "$USAGE_TMP/unknown.json"
 python3 - "$USAGE_TMP/unknown.json" <<'PY'
 import json, sys
