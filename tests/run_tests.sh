@@ -374,6 +374,10 @@ grep -q 'isolation-usage.json' scripts/ci_isolation.sh \
   && grep -q 'isolation-usage.json' .github/workflows/code-review.yml \
   && ok "isolation skip and upload keep isolation-usage.json" \
   || no "isolation must write and upload isolation-usage.json"
+grep -q 'run_metered_review.sh' scripts/ci_isolation.sh \
+  && grep -q -- '--ticket "${THEMIS_TICKET:-}"' scripts/ci_isolation.sh \
+  && ok "isolation LLM path attributes usage to the ticket" \
+  || no "isolation LLM path must pass THEMIS_TICKET"
 rm -rf "$USAGE_TMP"
 
 echo "== central review-rules pack =="

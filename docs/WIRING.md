@@ -50,7 +50,7 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
             --prompt-file review-prompt.txt \
             --text-out review.md \
             --usage-out usage.json \
-            --seat review --agent Themis || true
+            --seat review --agent Themis --ticket "${{ github.event.pull_request.number }}" || true
 ```
 
 The wrapper also writes `review.stream.jsonl` when `--stream-out` is passed. CI uploads `usage.json` and `review.md`. The stream file stays on the runner.

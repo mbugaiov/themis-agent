@@ -138,7 +138,7 @@ EOF
     --usage-out isolation-usage.json \
     --stream-out isolation.stream.jsonl \
     --err-out isolation.err \
-    --seat isolation --agent Themis || true
+    --seat isolation --agent Themis --ticket "${THEMIS_TICKET:-}" || true
   rm -f isolation-prompt.txt
   if [[ ! -s isolation-usage.json ]]; then
     python3 "$THEMIS_ROOT/scripts/record_usage.py" \
