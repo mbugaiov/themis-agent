@@ -1,3 +1,6 @@
 isolation-review.md
 review.md
 *.err
+
+__pycache__/
+*.pyc

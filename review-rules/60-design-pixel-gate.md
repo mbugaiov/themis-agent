@@ -25,6 +25,16 @@ match it at **mismatch ≤ 0.5% (≥ 99.5% similarity)** on:
 3. **Pixel tests deleted or threshold loosened** (e.g. `MAX_MISMATCH` raised)
    without an OpenSpec/product contract that replaces the 99.5% bar.
 4. **Docs/skills claim 99.5%** while code still skips screens or controls.
+5. **Fixture-mode / test-only UI branches** — app code branching on a pixel-fixture
+   or preview snapshot (e.g. `isPixelFixture`, `PixelFixture*`, `data-pixel-fixture`,
+   test-only views or CSS) so the gate measures test-only markup instead of the real
+   shipped UI.
+6. **Design SoT mutated to pass** — editing the design mock, generator, mock CSS,
+   or baseline screenshots (e.g. `docs/design/**`, `mock.css`, `baseline/`) in a
+   feature/fix PR without an explicit operator/UX SoT-change label (e.g. `design-sot`).
+7. **Harness / scorer gaming** — adding element-alignment workarounds, crop/padding
+   hacks, or weakening `mismatchFraction` / Playwright runner logic in a UI PR to
+   force a pass instead of fixing the real app CSS/markup.
 
 ## What does not block
 
@@ -38,3 +48,6 @@ match it at **mismatch ≤ 0.5% (≥ 99.5% similarity)** on:
   equivalent) exists, UI files in the diff must have matching catalog/test
   updates.
 - Name the missing surface or control id in the Blocking bullet.
+- Always scan UI/pixel diffs for **fixture-mode branches** (`isPixelFixture`,
+  `data-pixel-fixture`, test-only views), **design SoT edits** (`mock.css`,
+  `gen.mjs`, `baseline/`), and **harness workarounds** — any of these is **Blocking**.
