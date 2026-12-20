@@ -403,6 +403,11 @@ grep -q 'PIXEL_SURFACES' review-rules/60-design-pixel-gate.md \
   && grep -q '≤ 0.5%' review-rules/60-design-pixel-gate.md \
   && ok "60-design-pixel-gate requires 99.5% screens and controls" \
   || no "60-design-pixel-gate missing 99.5% catalog bar"
+grep -q 'isPixelFixture' review-rules/60-design-pixel-gate.md \
+  && grep -q 'design-sot' review-rules/60-design-pixel-gate.md \
+  && grep -q 'Harness / scorer gaming' review-rules/60-design-pixel-gate.md \
+  && ok "60-design-pixel-gate blocks fixture-mode UI, SoT edits, and harness gaming" \
+  || no "60-design-pixel-gate missing anti-gaming rules"
 grep -q 'Entry-only twin' review-rules/50-reuse-existing.md \
   && grep -q 'parametrized' review-rules/50-reuse-existing.md \
   && grep -q 'Not a Suggestion' review-rules/50-reuse-existing.md \
