@@ -162,7 +162,7 @@ bash .themis-agent/scripts/check_review_followups_disposed.sh "$BITBUCKET_PR_ID"
 
 GitHub auto-merge workflows keep the existing env (no `THEMIS_FOLLOWUP_*` transport vars required).
 
-## 2. Prove new tests fail without the fix (`prove_test_without_fix`)
+## 5. Prove new tests fail without the fix (`prove_test_without_fix`)
 
 Run from a **dedicated test job** (no `CURSOR_API_KEY`, no review secrets). The script
 uses a scratch **git clone** in a temp directory (not `git worktree`), keeps HEAD test
