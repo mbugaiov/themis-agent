@@ -12,6 +12,7 @@ sys.path.insert(0, str(_ROOT / "scripts"))
 
 from rule_eval_lib import (  # noqa: E402
     build_cases_lock,
+    case_eval_ok,
     compare_eval,
     list_cases,
     lock_violations,
@@ -34,6 +35,13 @@ class RuleEvalCompareTests(unittest.TestCase):
         self.assertTrue(majority_blocked([True, True, False]))
         self.assertFalse(majority_blocked([True, False, False]))
         self.assertTrue(majority_blocked([True, False, True]))
+
+    def test_case_eval_ok_rejects_run_errors(self) -> None:
+        # Two fake "blocked" errors + one LGTM must not pass a bad case.
+        self.assertFalse(
+            case_eval_ok(True, [True, True, False], [True, True, False]),
+        )
+        self.assertTrue(case_eval_ok(True, [True, True, False], [False, False, False]))
 
     def test_verdicts_from_recorded_texts(self) -> None:
         lgtm = "LGTM - no blocking issues found."

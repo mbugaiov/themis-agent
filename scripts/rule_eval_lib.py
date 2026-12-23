@@ -66,6 +66,17 @@ def majority_blocked(run_verdicts: list[bool]) -> bool:
     return blocked > len(run_verdicts) // 2
 
 
+def case_eval_ok(
+    expect_blocked: bool,
+    run_blocked: list[bool],
+    run_errors: list[bool] | None = None,
+) -> bool:
+    """Any agent/infra error fails the case — errors do not count as synthetic block votes."""
+    if run_errors and any(run_errors):
+        return False
+    return majority_blocked(run_blocked) == expect_blocked
+
+
 def verdicts_from_texts(texts: list[str]) -> list[bool]:
     return [review_has_blockers(t) for t in texts]
 

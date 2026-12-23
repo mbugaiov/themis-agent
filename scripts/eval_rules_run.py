@@ -16,6 +16,7 @@ from review_gate import review_has_blockers  # noqa: E402
 from rule_eval_lib import (  # noqa: E402
     RUNS_PER_CASE,
     build_result_payload,
+    case_eval_ok,
     list_cases,
     majority_blocked,
 )
@@ -96,7 +97,7 @@ def main() -> int:
             "runs_blocked": run_blocked,
             "run_errors": run_errors,
             "majority_blocked": maj,
-            "ok": maj == row["expect_blocked"],
+            "ok": case_eval_ok(row["expect_blocked"], run_blocked, run_errors),
         }
 
     payload = build_result_payload(status="evaluated", cases=case_results)
