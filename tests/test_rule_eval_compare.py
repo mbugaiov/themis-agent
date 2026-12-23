@@ -42,6 +42,8 @@ class RuleEvalCompareTests(unittest.TestCase):
             case_eval_ok(True, [True, True, False], [True, True, False]),
         )
         self.assertTrue(case_eval_ok(True, [True, True, False], [False, False, False]))
+        # Empty runs marked as errors must fail even if majority_blocked would match.
+        self.assertFalse(case_eval_ok(True, [True, True, True], [True, False, False]))
 
     def test_verdicts_from_recorded_texts(self) -> None:
         lgtm = "LGTM - no blocking issues found."

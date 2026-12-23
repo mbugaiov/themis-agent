@@ -86,6 +86,7 @@ def main() -> int:
             run_errors.append(False)
             text = text_out.read_text(encoding="utf-8") if text_out.is_file() else ""
             if not text.strip():
+                run_errors.append(True)
                 run_blocked.append(True)
                 continue
             run_blocked.append(review_has_blockers(text))
