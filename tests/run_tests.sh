@@ -490,6 +490,20 @@ grep -q 'review-rules/' .cursor/skills/themis-code-review/SKILL.md \
   && ok "themis-code-review skill cites review-rules" \
   || no "themis-code-review skill must cite review-rules"
 
+echo "== prove test without fix =="
+have "scripts/prove_test_without_fix.py"
+have "scripts/prove_test_without_fix.sh"
+chmod +x scripts/prove_test_without_fix.sh tests/fixtures/build_prove_mini_repos.sh 2>/dev/null || true
+bash tests/fixtures/build_prove_mini_repos.sh >/dev/null \
+  && ok "prove mini-repos built" \
+  || no "prove mini-repos build"
+python3 tests/test_prove_test_without_fix.py >/dev/null \
+  && ok "prove_test_without_fix contract tests" \
+  || no "prove_test_without_fix contract tests"
+grep -q 'prove_test_without_fix' README.md \
+  && ok "README documents prove_test_without_fix enablement" \
+  || no "README must document prove_test_without_fix"
+
 echo "== rule eval =="
 have "tests/rule-eval/README.md"
 have "tests/rule-eval/cases.lock.json"

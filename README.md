@@ -22,6 +22,21 @@ Add a shared rule once → merge to `main` → next review on every wired repo l
 - **`product`** — this tenant’s names are OK; **other** tenants’ identifiers, shared
   secrets, and cross-customer copy-paste are blockers.
 
+## Prove new tests fail without the fix
+
+`scripts/prove_test_without_fix.sh` checks out a **scratch clone**, keeps HEAD test changes,
+reverts non-test files to `--base`, and runs your `--test-cmd`. Results: `proven`,
+`not-proven`, `inconclusive`, `not-applicable`. Run from the **test** CI job (no secrets),
+not review:
+
+```bash
+bash scripts/prove_test_without_fix.sh \
+  --base origin/main --head HEAD \
+  --test-cmd 'python3 -m pytest -q tests/' --json
+```
+
+Wire the JSON into a PR comment or artifact for reviewers. See `docs/WIRING.md`.
+
 ## Quickstart
 
 ```bash

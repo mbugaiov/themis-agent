@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""Contract tests for prove_test_without_fix (synthetic mini-repos)."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(_ROOT / "scripts"))
+
+from prove_test_without_fix import prove  # noqa: E402
+
+FIX = Path(__file__).parent / "fixtures"
+
+
+def _run(label: str) -> dict:
+    repo = FIX / label
+    return prove(repo, "proof-base", "proof-head", "PYTHONPATH=. python3 tests/test_lib.py", timeout=60)
+
+
+class ProveMiniRepoTests(unittest.TestCase):
+    def test_proven(self) -> None:
+        p = _run("proven")
+        self.assertEqual(p["result"], "proven")
+
+    def test_not_proven(self) -> None:
+        p = _run("not-proven")
+        self.assertEqual(p["result"], "not-proven")
+
+    def test_inconclusive(self) -> None:
+        p = _run("inconclusive")
+        self.assertEqual(p["result"], "inconclusive")
+
+    def test_not_applicable(self) -> None:
+        p = _run("not-applicable")
+        self.assertEqual(p["result"], "not-applicable")
+
+    def test_checkout_unchanged(self) -> None:
+        repo = FIX / "proven"
+        before = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
+        _run("proven")
+        after = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
+        self.assertEqual(before, after)
+
+
+if __name__ == "__main__":
+    unittest.main()
