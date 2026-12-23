@@ -542,8 +542,10 @@ else
   ok "rule-eval PR gate skipped (no base ref)"
 fi
 grep -q 'check_rule_eval_pr.sh' scripts/run_metered_review.sh \
-  && ok "live rule-eval wired in run_metered_review (review job key)" \
-  || no "run_metered_review must invoke check_rule_eval_pr when review-rules change"
+  && grep -q 'RULE_EVAL_INNER' scripts/run_metered_review.sh \
+  && grep -q 'rule-eval' scripts/run_metered_review.sh \
+  && ok "live rule-eval wired with nested-run guard" \
+  || no "run_metered_review must guard nested rule-eval"
 
 echo
 echo "Result: $PASS passed, $FAIL failed"

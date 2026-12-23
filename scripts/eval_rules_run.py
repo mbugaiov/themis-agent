@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -55,6 +56,7 @@ def main() -> int:
         for run in range(RUNS_PER_CASE):
             text_out = tmp / f"{cid}-run{run}.md"
             usage_out = tmp / f"{cid}-run{run}.json"
+            env = {**os.environ, "RULE_EVAL_INNER": "1"}
             subprocess.call(
                 [
                     "bash",
@@ -73,6 +75,7 @@ def main() -> int:
                     cid,
                 ],
                 cwd=_ROOT,
+                env=env,
             )
             text = text_out.read_text(encoding="utf-8") if text_out.is_file() else ""
             if not text.strip():
