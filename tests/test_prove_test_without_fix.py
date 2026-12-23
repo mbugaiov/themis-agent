@@ -45,6 +45,14 @@ class ProveMiniRepoTests(unittest.TestCase):
         )
         self.assertEqual(proc.returncode, 0)
         self.assertIn("proven", proc.stdout)
+        proc_json = subprocess.run(
+            [*cmd_base, "--test-cmd", "PYTHONPATH=. python3 tests/test_lib.py",
+             "--repo", str(FIX / "proven"), "--json"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc_json.returncode, 0)
+        self.assertEqual(json.loads(proc_json.stdout)["result"], "proven")
 
         proc = subprocess.run(
             [*cmd_base, "--test-cmd", "PYTHONPATH=. python3 tests/test_lib.py",
@@ -98,6 +106,9 @@ class ProveMiniRepoTests(unittest.TestCase):
         _run("proven")
         after = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
         self.assertEqual(before, after)
+
+    def test_verdict_unmatched_failure_is_inconclusive(self) -> None:
+        self.assertEqual(verdict_from_run(1, "error: something unexpected"), "inconclusive")
 
     def test_verdict_pytest_failed_summary(self) -> None:
         out = "========================= short test summary info =========================\n1 failed in 0.02s\n"

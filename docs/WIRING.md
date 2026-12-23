@@ -217,7 +217,7 @@ for reviewers.
               body,
             });
       - name: Fail bug-fix PR when not proven
-        if: contains(github.event.pull_request.labels.*.name, 'bug') || contains(github.event.pull_request.title, 'fix')
+        if: contains(github.event.pull_request.labels.*.name, 'bugfix')
         run: |
           test "${{ steps.prove.outputs.exit_code }}" != "2"
 ```
