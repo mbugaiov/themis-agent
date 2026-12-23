@@ -544,8 +544,10 @@ fi
 grep -q 'check_rule_eval_pr.sh' scripts/run_metered_review.sh \
   && grep -q 'RULE_EVAL_INNER' scripts/run_metered_review.sh \
   && grep -q 'origin/\${BASE}' scripts/run_metered_review.sh \
-  && ok "live rule-eval wired with nested-run guard + origin/BASE ref" \
-  || no "run_metered_review must guard nested rule-eval and use origin/BASE"
+  && grep -q 'rule-eval-pr.exit' scripts/run_metered_review.sh \
+  && grep -q 'rule-eval-pr.exit' scripts/check_review_gate.sh \
+  && ok "live rule-eval wired with nested-run guard + exit latch" \
+  || no "run_metered_review must guard nested rule-eval and latch exit"
 
 echo
 echo "Result: $PASS passed, $FAIL failed"

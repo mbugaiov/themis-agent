@@ -88,7 +88,13 @@ if [[ "${SEAT:-}" != "rule-eval" && "${RULE_EVAL_INNER:-}" != "1" ]] \
   && [[ -n "${CURSOR_API_KEY:-}" ]] \
   && git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
   if git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | grep -q '^review-rules/'; then
-    BASE_REF="$BASE_REF" bash "$ROOT/scripts/check_rule_eval_pr.sh" || AGENT_EC=1
+    RULE_EVAL_EXIT_FILE="${RULE_EVAL_EXIT_FILE:-rule-eval-pr.exit}"
+    if BASE_REF="$BASE_REF" bash "$ROOT/scripts/check_rule_eval_pr.sh"; then
+      echo 0 >"$RULE_EVAL_EXIT_FILE"
+    else
+      echo 1 >"$RULE_EVAL_EXIT_FILE"
+      AGENT_EC=1
+    fi
   fi
 fi
 
