@@ -44,7 +44,9 @@ def main() -> int:
         print(f"check_rule_eval_pr: missing {baseline_path}", file=sys.stderr)
         return 2
 
-    candidate_path = Path(tempfile.mkstemp(suffix=".json", prefix="rule-eval-cand-")[1])
+    fd, cand_name = tempfile.mkstemp(suffix=".json", prefix="rule-eval-cand-")
+    os.close(fd)
+    candidate_path = Path(cand_name)
     try:
         if not os.environ.get("CURSOR_API_KEY"):
             # eval_rules.sh writes not_evaluated and exits 2
