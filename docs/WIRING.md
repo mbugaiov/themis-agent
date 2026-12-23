@@ -228,6 +228,9 @@ not an entire suite — unrelated failures can yield false `proven` / `not-prove
 Only paths in `base...head` are reverted in the scratch clone; fixes outside that range stay
 at HEAD and can skew results — keep fix + test in the same PR diff.
 
+Production files **added only on `head`** (missing at `base`) are removed in the scratch
+clone instead of `git checkout base -- path` (which would fail).
+
 ### Exit codes and gating
 
 | Script exit | `result` | Reviewer action |

@@ -72,6 +72,10 @@ class ProveMiniRepoTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertIn("inconclusive", proc.stdout)
 
+    def test_added_file_proven(self) -> None:
+        p = _run("added-file")
+        self.assertEqual(p["result"], "proven")
+
     def test_proven(self) -> None:
         p = _run("proven")
         self.assertEqual(p["result"], "proven")

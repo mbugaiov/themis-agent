@@ -9,3 +9,4 @@ tests/fixtures/proven/
 tests/fixtures/not-proven/
 tests/fixtures/inconclusive/
 tests/fixtures/not-applicable/
+tests/fixtures/added-file/

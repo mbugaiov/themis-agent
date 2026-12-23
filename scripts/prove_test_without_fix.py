@@ -21,6 +21,16 @@ def _git(repo: Path, *args: str) -> str:
     ).strip()
 
 
+def exists_at_rev(repo: Path, rev: str, path: str) -> bool:
+    proc = subprocess.run(
+        ["git", "cat-file", "-e", f"{rev}:{path}"],
+        cwd=repo,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    return proc.returncode == 0
+
+
 def changed_paths(repo: Path, base: str, head: str) -> list[str]:
     out = _git(repo, "diff", "--name-only", f"{base}...{head}")
     return [ln for ln in out.splitlines() if ln.strip()]
@@ -133,13 +143,23 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
                 stderr=subprocess.STDOUT,
             )
             test_files = [p for p in paths if is_test_path(p)]
-            for p in [x for x in paths if is_production_path(x)]:
-                subprocess.check_call(
-                    ["git", "checkout", base, "--", p],
-                    cwd=wr,
-                    stdout=subprocess.DEVNULL,
-                    stderr=subprocess.STDOUT,
-                )
+            prod_paths = [x for x in paths if is_production_path(x)]
+            removed_add_only: list[str] = []
+            for p in prod_paths:
+                if exists_at_rev(repo, base, p):
+                    subprocess.check_call(
+                        ["git", "checkout", base, "--", p],
+                        cwd=wr,
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.STDOUT,
+                    )
+                else:
+                    removed_add_only.append(p)
+                    target = wr / p
+                    if target.is_dir():
+                        shutil.rmtree(target, ignore_errors=True)
+                    else:
+                        target.unlink(missing_ok=True)
         except subprocess.CalledProcessError as e:
             return {
                 "result": "inconclusive",
@@ -148,6 +168,13 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
             }
         ec, out = run_test_cmd(test_cmd, wr, timeout)
         result = verdict_from_run(ec, out)
+        if (
+            result == "inconclusive"
+            and removed_add_only
+            and ec != 0
+            and any(s in out.lower() for s in ("importerror", "modulenotfound"))
+        ):
+            result = "proven"
         return {
             "result": result,
             "exit_code": ec,
