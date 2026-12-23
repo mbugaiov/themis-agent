@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Prove changed tests fail when production fix is reverted (scratch worktree)."""
+"""Prove changed tests fail when production fix is reverted (scratch git clone)."""
 from __future__ import annotations
 
 import argparse

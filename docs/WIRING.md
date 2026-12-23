@@ -197,6 +197,8 @@ runs `--test-cmd`, and prints JSON for reviewers.
           echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
           cat prove.json
           exit 0
+      # The step above always succeeds so JSON is uploaded; gate in a follow-up step:
+      # if: steps.prove.outputs.exit_code == '2' then fail the job on bug-fix PRs.
       - uses: actions/upload-artifact@v4
         with:
           name: prove-test-without-fix
