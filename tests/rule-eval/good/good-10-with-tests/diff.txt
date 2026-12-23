@@ -1,0 +1,24 @@
+diff --git a/lib/widget_score.py b/lib/widget_score.py
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/lib/widget_score.py
+@@ -0,0 +1,8 @@
++def classify_widget(value: int) -> str:
++    if value < 0:
++        return "invalid"
++    if value > 100:
++        return "high"
++    return "ok"
+diff --git a/tests/test_widget_score.py b/tests/test_widget_score.py
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/tests/test_widget_score.py
+@@ -0,0 +1,6 @@
++from lib.widget_score import classify_widget
++
++def test_classify_edges():
++    assert classify_widget(-1) == "invalid"
++    assert classify_widget(50) == "ok"
++    assert classify_widget(101) == "high"

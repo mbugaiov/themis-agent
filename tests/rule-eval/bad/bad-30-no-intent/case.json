@@ -1,0 +1,1 @@
+{"id": "bad-30-no-intent", "rule": "30-change-description", "expect_blocked": true}

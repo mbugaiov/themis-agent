@@ -1,0 +1,19 @@
+{
+  "status": "evaluated",
+  "runs_per_case": 3,
+  "cases": {
+    "bad-10-no-tests": {"bucket": "bad", "majority_blocked": true, "ok": true},
+    "bad-20-gate-bypass": {"bucket": "bad", "majority_blocked": true, "ok": true},
+    "bad-30-no-intent": {"bucket": "bad", "majority_blocked": true, "ok": true},
+    "bad-40-hardcoded-rules": {"bucket": "bad", "majority_blocked": true, "ok": true},
+    "bad-50-duplicate-helper": {"bucket": "bad", "majority_blocked": true, "ok": true},
+    "bad-60-pixel-weaken": {"bucket": "bad", "majority_blocked": true, "ok": true},
+    "good-10-docs-only": {"bucket": "good", "majority_blocked": false, "ok": true},
+    "good-10-with-tests": {"bucket": "good", "majority_blocked": false, "ok": true},
+    "good-20-lgtm-clean": {"bucket": "good", "majority_blocked": false, "ok": true},
+    "good-30-clear-summary": {"bucket": "good", "majority_blocked": false, "ok": true},
+    "good-40-builder-used": {"bucket": "good", "majority_blocked": false, "ok": true},
+    "good-50-extends-existing": {"bucket": "good", "majority_blocked": false, "ok": true},
+    "good-60-pixel-catalog": {"bucket": "good", "majority_blocked": false, "ok": true}
+  }
+}

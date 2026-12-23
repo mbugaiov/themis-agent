@@ -15,6 +15,7 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
 |------|-----|
 | Add a must-have for **all** Themis reviews | PR on **themis-agent**: add `review-rules/NN-name.md`, merge to `main` |
 | Next review everywhere | Consumer `review` job checkouts themis (**unpinned `main`** for the pack) and runs `build_review_prompt.sh` — new files are inlined automatically |
+| Prove rule changes help | PRs touching `review-rules/`: `tests/run_tests.sh` runs `check_rule_eval_static.sh` when `CURSOR_API_KEY` is absent on the **test** job; **live** `check_rule_eval_pr.sh` runs from `run_metered_review.sh` in **review (Themis)** (same `CURSOR_API_KEY` as the model review). Without any key, live eval is `not_evaluated` and fails |
 | Product-specific blockers | Keep in local `code-review.mdc` only; must not weaken the pack |
 
 ### Review job shape

@@ -1,0 +1,1 @@
+{"id": "bad-20-gate-bypass", "rule": "20-review-output", "expect_blocked": true}

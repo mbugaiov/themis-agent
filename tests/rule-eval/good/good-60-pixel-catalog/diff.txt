@@ -1,0 +1,12 @@
+diff --git a/ui/pixel_catalog.json b/ui/pixel_catalog.json
+index 7777777..8888888 100644
+--- a/ui/pixel_catalog.json
++++ b/ui/pixel_catalog.json
+@@ -2,5 +2,9 @@
+   "surfaces": [
+     {"id": "dash-home", "required": true}
++  ],
++  "elements": [
++    {"id": "dash-home.nav", "kind": "nav", "required": true}
+   ]
+ }

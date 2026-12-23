@@ -1,0 +1,1 @@
+Adds widget scoring classifier for the generic demo service.

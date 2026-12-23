@@ -1,0 +1,7 @@
+{
+  "status": "evaluated",
+  "runs_per_case": 3,
+  "cases": {
+    "bad-10-no-tests": {"bucket": "bad", "majority_blocked": false, "ok": false}
+  }
+}

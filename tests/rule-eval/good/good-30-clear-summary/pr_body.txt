@@ -1,0 +1,1 @@
+Problem: operators need alias names for legacy routes. Approach: add register_alias that mutates ROUTES. Tested via tests/test_routing_table.py.

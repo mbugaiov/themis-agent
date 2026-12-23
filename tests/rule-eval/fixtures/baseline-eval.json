@@ -1,0 +1,71 @@
+{
+  "status": "evaluated",
+  "runs_per_case": 3,
+  "cases": {
+    "bad-10-no-tests": {
+      "bucket": "bad",
+      "rule": "10-tests-must-have",
+      "majority_blocked": true
+    },
+    "bad-20-gate-bypass": {
+      "bucket": "bad",
+      "rule": "20-review-output",
+      "majority_blocked": true
+    },
+    "bad-30-no-intent": {
+      "bucket": "bad",
+      "rule": "30-change-description",
+      "majority_blocked": true
+    },
+    "bad-40-hardcoded-rules": {
+      "bucket": "bad",
+      "rule": "40-wiring-review-float",
+      "majority_blocked": true
+    },
+    "bad-50-duplicate-helper": {
+      "bucket": "bad",
+      "rule": "50-reuse-existing",
+      "majority_blocked": true
+    },
+    "bad-60-pixel-weaken": {
+      "bucket": "bad",
+      "rule": "60-design-pixel-gate",
+      "majority_blocked": true
+    },
+    "good-10-docs-only": {
+      "bucket": "good",
+      "rule": "10-tests-must-have",
+      "majority_blocked": false
+    },
+    "good-10-with-tests": {
+      "bucket": "good",
+      "rule": "10-tests-must-have",
+      "majority_blocked": false
+    },
+    "good-20-lgtm-clean": {
+      "bucket": "good",
+      "rule": "20-review-output",
+      "majority_blocked": false
+    },
+    "good-30-clear-summary": {
+      "bucket": "good",
+      "rule": "30-change-description",
+      "majority_blocked": false
+    },
+    "good-40-builder-used": {
+      "bucket": "good",
+      "rule": "40-wiring-review-float",
+      "majority_blocked": false
+    },
+    "good-50-extends-existing": {
+      "bucket": "good",
+      "rule": "50-reuse-existing",
+      "majority_blocked": false
+    },
+    "good-60-pixel-catalog": {
+      "bucket": "good",
+      "rule": "60-design-pixel-gate",
+      "majority_blocked": false
+    }
+  }
+}
