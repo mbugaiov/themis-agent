@@ -79,7 +79,11 @@ fi
 
 # Live rule-eval when this PR touches review-rules/ (review job has CURSOR_API_KEY).
 # Nested rule-eval model calls must not re-enter (eval_rules_run.py sets RULE_EVAL_INNER=1).
-BASE_REF="${BASE:-origin/main}"
+if [[ -n "${BASE:-}" ]]; then
+  BASE_REF="origin/${BASE}"
+else
+  BASE_REF="${BASE_REF:-origin/main}"
+fi
 if [[ "${SEAT:-}" != "rule-eval" && "${RULE_EVAL_INNER:-}" != "1" ]] \
   && [[ -n "${CURSOR_API_KEY:-}" ]] \
   && git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
