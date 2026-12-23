@@ -25,7 +25,8 @@ Add a shared rule once → merge to `main` → next review on every wired repo l
 ## Prove new tests fail without the fix
 
 `scripts/prove_test_without_fix.sh` checks out a **scratch clone**, keeps HEAD test changes,
-reverts non-test files to `--base`, and runs your `--test-cmd`. Results: `proven`,
+reverts non-test **production** paths to `--base` (docs/README edits are ignored for
+applicability), and runs your `--test-cmd`. Results: `proven`,
 `not-proven`, `inconclusive`, `not-applicable`. Run from the **test** CI job (no secrets),
 not review:
 

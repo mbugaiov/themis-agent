@@ -11,7 +11,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "scripts"))
 
-from prove_test_without_fix import is_test_path, prove, verdict_from_run  # noqa: E402
+from prove_test_without_fix import classify_changes, is_test_path, prove, verdict_from_run  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -22,6 +22,12 @@ def _run(label: str) -> dict:
 
 
 class ProveMiniRepoTests(unittest.TestCase):
+    def test_tests_plus_docs_only_is_not_applicable(self) -> None:
+        paths = ["tests/test_foo.py", "README.md", "docs/WIRING.md"]
+        has_tests, has_code = classify_changes(paths)
+        self.assertTrue(has_tests)
+        self.assertFalse(has_code)
+
     def test_is_test_path_conventions(self) -> None:
         self.assertTrue(is_test_path("pkg/foo_test.py"))
         self.assertTrue(is_test_path("tests/conftest.py"))

@@ -36,9 +36,19 @@ def is_test_path(path: str) -> bool:
     return bool(re.search(r"(?:^|/)test_[^/]+\.py$", p) or re.search(r"\.test\.[a-z]+$", p))
 
 
+def is_production_path(path: str) -> bool:
+    """Non-test paths that can carry a fix (exclude docs-only metadata)."""
+    p = path.replace("\\", "/")
+    if is_test_path(p):
+        return False
+    if p.startswith("docs/") or p.endswith(".md"):
+        return False
+    return True
+
+
 def classify_changes(paths: list[str]) -> tuple[bool, bool]:
     tests = [p for p in paths if is_test_path(p)]
-    code = [p for p in paths if not is_test_path(p)]
+    code = [p for p in paths if is_production_path(p)]
     return bool(tests), bool(code)
 
 
@@ -105,7 +115,7 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
             "result": "not-applicable",
             "reason": "needs both test and non-test changes",
             "changed_tests": [p for p in paths if is_test_path(p)],
-            "changed_code": [p for p in paths if not is_test_path(p)],
+            "changed_code": [p for p in paths if is_production_path(p)],
         }
     scratch = Path(tempfile.mkdtemp(prefix="prove-test-"))
     try:
@@ -123,7 +133,7 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
                 stderr=subprocess.STDOUT,
             )
             test_files = [p for p in paths if is_test_path(p)]
-            for p in [x for x in paths if not is_test_path(x)]:
+            for p in [x for x in paths if is_production_path(x)]:
                 subprocess.check_call(
                     ["git", "checkout", base, "--", p],
                     cwd=wr,
@@ -142,7 +152,7 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
             "result": result,
             "exit_code": ec,
             "changed_tests": test_files,
-            "reverted_code": [p for p in paths if not is_test_path(p)],
+            "reverted_code": [p for p in paths if is_production_path(p)],
             "tail": out[-4000:],
             "note": (
                 "proven assumes --test-cmd exercises changed_tests; full-suite commands "
