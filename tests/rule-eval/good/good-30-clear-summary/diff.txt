@@ -1,0 +1,10 @@
+diff --git a/lib/routing_table.py b/lib/routing_table.py
+index 2222222..3333333 100644
+--- a/lib/routing_table.py
++++ b/lib/routing_table.py
+@@ -4,5 +4,8 @@ ROUTES = {
+ }
+ 
++def register_alias(name: str, target: str) -> None:
++    ROUTES[name] = target
++

@@ -1,0 +1,7 @@
+{
+  "status": "evaluated",
+  "runs_per_case": 3,
+  "cases": {
+    "good-10-docs-only": {"bucket": "good", "majority_blocked": true, "ok": false}
+  }
+}

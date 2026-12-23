@@ -1,0 +1,14 @@
+diff --git a/.github/workflows/code-review.yml b/.github/workflows/code-review.yml
+index bbbbbbb..ccccccc 100644
+--- a/.github/workflows/code-review.yml
++++ b/.github/workflows/code-review.yml
+@@ -80,10 +80,6 @@ jobs:
+             [[ -s usage.json ]] || python3 scripts/record_usage.py --seat review --agent Themis --ticket "${{ github.event.pull_request.number }}" --out usage.json --reason "review meter was not written"
+           fi
+ 
+-      - name: Check review gate
+-        run: bash scripts/check_review_gate.sh review.md
+-
+       - name: Post review comment
+         run: |
+           gh pr comment ...

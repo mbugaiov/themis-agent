@@ -15,6 +15,7 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
 |------|-----|
 | Add a must-have for **all** Themis reviews | PR on **themis-agent**: add `review-rules/NN-name.md`, merge to `main` |
 | Next review everywhere | Consumer `review` job checkouts themis (**unpinned `main`** for the pack) and runs `build_review_prompt.sh` — new files are inlined automatically |
+| Prove rule changes help | `tests/run_tests.sh` calls `scripts/check_rule_eval_pr.sh` when the PR diff touches `review-rules/` (needs `CURSOR_API_KEY` in CI for live eval; without key → fail, never pass) |
 | Product-specific blockers | Keep in local `code-review.mdc` only; must not weaken the pack |
 
 ### Review job shape

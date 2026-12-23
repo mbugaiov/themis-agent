@@ -1,0 +1,8 @@
+diff --git a/helpers/format_label.py b/helpers/format_label.py
+new file mode 100644
+index 0000000..6666666
+--- /dev/null
++++ b/helpers/format_label.py
+@@ -0,0 +1,4 @@
++def format_label(text: str) -> str:
++    return text.strip().upper()

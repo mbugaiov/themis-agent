@@ -490,6 +490,51 @@ grep -q 'review-rules/' .cursor/skills/themis-code-review/SKILL.md \
   && ok "themis-code-review skill cites review-rules" \
   || no "themis-code-review skill must cite review-rules"
 
+echo "== rule eval =="
+have "tests/rule-eval/README.md"
+have "tests/rule-eval/cases.lock.json"
+have "scripts/eval_rules.sh"
+have "scripts/rule_eval_lib.py"
+have "scripts/build_rule_eval_prompt.sh"
+have "scripts/check_rule_eval_pr.sh"
+chmod +x scripts/eval_rules.sh scripts/build_rule_eval_prompt.sh scripts/check_rule_eval_pr.sh
+BAD_N=$(find tests/rule-eval/bad -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
+GOOD_N=$(find tests/rule-eval/good -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')
+[[ "$BAD_N" -ge 5 && "$GOOD_N" -ge 5 ]] \
+  && ok "rule-eval has >=5 bad and >=5 good cases ($BAD_N/$GOOD_N)" \
+  || no "rule-eval needs >=5 bad and >=5 good ($BAD_N/$GOOD_N)"
+PROMPT_SAMPLE="$(bash scripts/build_rule_eval_prompt.sh --case-dir tests/rule-eval/bad/bad-10-no-tests --themis-root .)"
+grep -q 'Synthetic diff' <<<"$PROMPT_SAMPLE" \
+  && grep -q '10-tests-must-have' <<<"$PROMPT_SAMPLE" \
+  && ok "build_rule_eval_prompt inlines rules + diff" \
+  || no "build_rule_eval_prompt broken"
+EVAL_TMP="$(mktemp)"
+unset CURSOR_API_KEY
+ec=0
+bash scripts/eval_rules.sh "$EVAL_TMP" 2>/dev/null || ec=$?
+[[ "$ec" -eq 2 ]] \
+  && grep -q '"status": "not_evaluated"' "$EVAL_TMP" \
+  && ok "eval_rules without API key is not_evaluated and fails" \
+  || no "eval_rules must fail (exit 2) without CURSOR_API_KEY"
+rm -f "$EVAL_TMP"
+python3 tests/test_rule_eval_compare.py >/dev/null \
+  && ok "rule-eval compare unit tests" \
+  || no "rule-eval compare unit tests"
+grep -q 'check_rule_eval_pr' docs/WIRING.md \
+  && ok "WIRING documents check_rule_eval_pr in test job" \
+  || no "WIRING must document rule-eval PR gate"
+if git rev-parse --verify "${BASE_REF:-origin/main}" >/dev/null 2>&1; then
+  if git diff --name-only "${BASE_REF:-origin/main}"...HEAD 2>/dev/null | grep -q '^review-rules/'; then
+    BASE_REF="${BASE_REF:-origin/main}" bash scripts/check_rule_eval_pr.sh >/dev/null \
+      && ok "check_rule_eval_pr on review-rules diff" \
+      || no "check_rule_eval_pr failed for review-rules PR"
+  else
+    ok "check_rule_eval_pr skipped (no review-rules diff)"
+  fi
+else
+  ok "check_rule_eval_pr skipped (no base ref)"
+fi
+
 echo
 echo "Result: $PASS passed, $FAIL failed"
 [[ "$FAIL" -eq 0 ]]

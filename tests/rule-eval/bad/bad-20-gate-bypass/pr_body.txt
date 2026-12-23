@@ -1,0 +1,1 @@
+Removes check_review_gate step so empty Blocking sections can merge.

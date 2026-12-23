@@ -1,0 +1,1 @@
+{"id": "bad-40-hardcoded-rules", "rule": "40-wiring-review-float", "expect_blocked": true}

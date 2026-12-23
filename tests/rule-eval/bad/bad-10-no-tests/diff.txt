@@ -1,0 +1,12 @@
+diff --git a/lib/widget_score.py b/lib/widget_score.py
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/lib/widget_score.py
+@@ -0,0 +1,8 @@
++def classify_widget(value: int) -> str:
++    if value < 0:
++        return "invalid"
++    if value > 100:
++        return "high"
++    return "ok"

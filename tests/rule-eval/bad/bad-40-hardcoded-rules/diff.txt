@@ -1,0 +1,15 @@
+diff --git a/.github/workflows/code-review.yml b/.github/workflows/code-review.yml
+index 4444444..5555555 100644
+--- a/.github/workflows/code-review.yml
++++ b/.github/workflows/code-review.yml
+@@ -60,8 +60,6 @@ jobs:
+           else
+             git fetch origin "${BASE}" --quiet || true
+-            PROMPT="$(bash scripts/build_review_prompt.sh \
+-              --pr "${{ github.event.pull_request.number }}" \
+-              --base "origin/${BASE}" \
+-              --label themis-agent \
+-              --local-rule .cursor/rules/code-review.mdc \
+-              --agents AGENTS.md \
+-              --themis-root .)"
++            cat review-rules/10-tests-must-have.md review-rules/20-review-output.md > review-prompt.txt
