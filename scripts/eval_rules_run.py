@@ -53,11 +53,12 @@ def main() -> int:
         prompt_file = tmp / f"{cid}.prompt.txt"
         prompt_file.write_text(prompt, encoding="utf-8")
         run_blocked: list[bool] = []
+        run_errors: list[bool] = []
         for run in range(RUNS_PER_CASE):
             text_out = tmp / f"{cid}-run{run}.md"
             usage_out = tmp / f"{cid}-run{run}.json"
             env = {**os.environ, "RULE_EVAL_INNER": "1"}
-            subprocess.call(
+            run_ec = subprocess.call(
                 [
                     "bash",
                     "scripts/run_metered_review.sh",
@@ -77,11 +78,15 @@ def main() -> int:
                 cwd=_ROOT,
                 env=env,
             )
+            if run_ec != 0:
+                run_errors.append(True)
+                run_blocked.append(True)
+                continue
+            run_errors.append(False)
             text = text_out.read_text(encoding="utf-8") if text_out.is_file() else ""
             if not text.strip():
-                text = (
-                    "## Summary\n(empty model output)\n\n## Blocking issues\n- empty review\n"
-                )
+                run_blocked.append(True)
+                continue
             run_blocked.append(review_has_blockers(text))
         maj = majority_blocked(run_blocked)
         case_results[cid] = {
@@ -89,6 +94,7 @@ def main() -> int:
             "rule": row["rule"],
             "expect_blocked": row["expect_blocked"],
             "runs_blocked": run_blocked,
+            "run_errors": run_errors,
             "majority_blocked": maj,
             "ok": maj == row["expect_blocked"],
         }

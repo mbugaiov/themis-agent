@@ -521,7 +521,7 @@ python3 tests/test_rule_eval_compare.py >/dev/null \
   && ok "rule-eval compare unit tests" \
   || no "rule-eval compare unit tests"
 grep -q 'check_rule_eval_pr' docs/WIRING.md \
-  && ok "WIRING documents check_rule_eval_pr in test job" \
+  && ok "WIRING documents static test job + live review job rule-eval" \
   || no "WIRING must document rule-eval PR gate"
 chmod +x scripts/check_rule_eval_static.sh 2>/dev/null || true
 if git rev-parse --verify "${BASE_REF:-origin/main}" >/dev/null 2>&1; then
