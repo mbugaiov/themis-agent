@@ -50,6 +50,22 @@ EMPTY_ERR=$(bash scripts/check_review_gate.sh "$EMPTY_BLOCK" 2>&1 >/dev/null || 
   && ok "empty Blocking stderr names incomplete section" \
   || no "empty Blocking stderr should say incomplete / empty Blocking section"
 rm -f "$EMPTY_BLOCK"
+NONE_BLOCK=$(mktemp)
+cat > "$NONE_BLOCK" <<'EOF'
+## Summary
+Clean isolation pass.
+
+## Blocking issues
+
+(none)
+
+## Suggestions
+y
+EOF
+bash scripts/check_review_gate.sh "$NONE_BLOCK" >/dev/null \
+  && ok "Blocking section (none) passes gate" \
+  || no "Blocking section (none) must pass like None"
+rm -f "$NONE_BLOCK"
 # LGTM after a real Blocking body (intervening ##) must not override blockers.
 LGTM_AFTER=$(mktemp)
 cat > "$LGTM_AFTER" <<'EOF'
