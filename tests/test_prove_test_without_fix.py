@@ -11,7 +11,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "scripts"))
 
-from prove_test_without_fix import prove  # noqa: E402
+from prove_test_without_fix import prove, verdict_from_run  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -44,6 +44,13 @@ class ProveMiniRepoTests(unittest.TestCase):
         _run("proven")
         after = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
         self.assertEqual(before, after)
+
+    def test_verdict_pytest_assertion_output(self) -> None:
+        out = """=========================== test session starts ============================
+FAILED tests/test_foo.py::test_bar - AssertionError: assert 0 == 1
+========================= short test summary info =========================
+"""
+        self.assertEqual(verdict_from_run(1, out), "proven")
 
     def test_shell_wrapper_uses_caller_git_root(self) -> None:
         repo = FIX / "proven"

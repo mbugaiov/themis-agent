@@ -161,3 +161,75 @@ bash .themis-agent/scripts/check_review_followups_disposed.sh "$BITBUCKET_PR_ID"
 ```
 
 GitHub auto-merge workflows keep the existing env (no `THEMIS_FOLLOWUP_*` transport vars required).
+
+## 2. Prove new tests fail without the fix (`prove_test_without_fix`)
+
+Run from a **dedicated test job** (no `CURSOR_API_KEY`, no review secrets). The script
+clones a scratch worktree, keeps HEAD test changes, reverts non-test paths to `--base`,
+runs `--test-cmd`, and prints JSON for reviewers.
+
+### CI job shape (GitHub Actions)
+
+```yaml
+  prove-regression-tests:
+    name: prove tests without fix
+    needs: [test]   # run after unit tests; not in review (Themis)
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: mbugaiov/themis-agent
+          path: .themis-agent
+      - name: Prove changed tests fail without fix
+        id: prove
+        run: |
+          set +e
+          bash .themis-agent/scripts/prove_test_without_fix.sh \
+            --base "origin/${{ github.base_ref }}" \
+            --head HEAD \
+            --test-cmd 'python3 -m pytest -q tests/' \
+            --json > prove.json
+          ec=$?
+          echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
+          cat prove.json
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prove-test-without-fix
+          path: prove.json
+      - name: Comment prove result on PR
+        if: always()
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const payload = JSON.parse(fs.readFileSync('prove.json', 'utf8'));
+            const body = `### Prove test without fix\n\n\`\`\`json\n${JSON.stringify(payload, null, 2)}\n\`\`\``;
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body,
+            });
+```
+
+Use `origin/${{ github.base_ref }}` only after `git fetch origin "${{ github.base_ref }}"`.
+
+### Exit codes and gating
+
+| Script exit | `result` | Reviewer action |
+|-------------|----------|-------------------|
+| `0` | `proven` | Changed tests failed on assertion after reverting code — good regression signal |
+| `2` | `not-proven` | **Blocking** on bug-fix PRs; Suggestion on other change types |
+| `3` | `not-applicable` | No paired test+code change in diff |
+| `1` | `inconclusive` | Build/import/timeout or unrecognized failure — **never** treat as `proven`; manual review |
+
+`--test-cmd` is executed with `shell=True` — pass only **workflow-authored** command strings,
+never PR-controlled input.
+
+Heuristic classification (`verdict_from_run`) matches common `unittest`/`pytest` stdout patterns;
+minimal or truncated runner logs may yield `inconclusive` instead of `proven` — gate accordingly.
