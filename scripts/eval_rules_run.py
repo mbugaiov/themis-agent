@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -35,80 +36,83 @@ def main() -> int:
     rule_eval_root = _ROOT / "tests" / "rule-eval"
     cases_meta = list_cases(rule_eval_root)
     tmp = Path(tempfile.mkdtemp(prefix="rule-eval-"))
-    case_results: dict[str, dict] = {}
+    try:
+        case_results: dict[str, dict] = {}
 
-    for row in cases_meta:
-        cid = row["id"]
-        case_dir = row["dir"]
-        prompt_args = [
-            "bash",
-            "scripts/build_rule_eval_prompt.sh",
-            "--case-dir",
-            str(case_dir),
-            "--themis-root",
-            ".",
-        ]
-        if rules_override:
-            prompt_args += ["--rules-override", rules_override]
-        prompt = subprocess.check_output(prompt_args, text=True, cwd=_ROOT)
-        prompt_file = tmp / f"{cid}.prompt.txt"
-        prompt_file.write_text(prompt, encoding="utf-8")
-        run_blocked: list[bool] = []
-        run_errors: list[bool] = []
-        for run in range(RUNS_PER_CASE):
-            text_out = tmp / f"{cid}-run{run}.md"
-            usage_out = tmp / f"{cid}-run{run}.json"
-            env = {**os.environ, "RULE_EVAL_INNER": "1"}
-            run_ec = subprocess.call(
-                [
-                    "bash",
-                    "scripts/run_metered_review.sh",
-                    "--prompt-file",
-                    str(prompt_file),
-                    "--text-out",
-                    str(text_out),
-                    "--usage-out",
-                    str(usage_out),
-                    "--seat",
-                    "rule-eval",
-                    "--agent",
-                    "Themis",
-                    "--ticket",
-                    cid,
-                ],
-                cwd=_ROOT,
-                env=env,
-            )
-            if run_ec != 0:
-                run_errors.append(True)
-                run_blocked.append(True)
-                continue
-            run_errors.append(False)
-            text = text_out.read_text(encoding="utf-8") if text_out.is_file() else ""
-            if not text.strip():
-                run_errors.append(True)
-                run_blocked.append(True)
-                continue
-            run_blocked.append(review_has_blockers(text))
-        maj = majority_blocked(run_blocked)
-        case_results[cid] = {
-            "bucket": row["bucket"],
-            "rule": row["rule"],
-            "expect_blocked": row["expect_blocked"],
-            "runs_blocked": run_blocked,
-            "run_errors": run_errors,
-            "majority_blocked": maj,
-            "ok": case_eval_ok(row["expect_blocked"], run_blocked, run_errors),
-        }
+        for row in cases_meta:
+            cid = row["id"]
+            case_dir = row["dir"]
+            prompt_args = [
+                "bash",
+                "scripts/build_rule_eval_prompt.sh",
+                "--case-dir",
+                str(case_dir),
+                "--themis-root",
+                ".",
+            ]
+            if rules_override:
+                prompt_args += ["--rules-override", rules_override]
+            prompt = subprocess.check_output(prompt_args, text=True, cwd=_ROOT)
+            prompt_file = tmp / f"{cid}.prompt.txt"
+            prompt_file.write_text(prompt, encoding="utf-8")
+            run_blocked: list[bool] = []
+            run_errors: list[bool] = []
+            for run in range(RUNS_PER_CASE):
+                text_out = tmp / f"{cid}-run{run}.md"
+                usage_out = tmp / f"{cid}-run{run}.json"
+                env = {**os.environ, "RULE_EVAL_INNER": "1"}
+                run_ec = subprocess.call(
+                    [
+                        "bash",
+                        "scripts/run_metered_review.sh",
+                        "--prompt-file",
+                        str(prompt_file),
+                        "--text-out",
+                        str(text_out),
+                        "--usage-out",
+                        str(usage_out),
+                        "--seat",
+                        "rule-eval",
+                        "--agent",
+                        "Themis",
+                        "--ticket",
+                        cid,
+                    ],
+                    cwd=_ROOT,
+                    env=env,
+                )
+                if run_ec != 0:
+                    run_errors.append(True)
+                    run_blocked.append(True)
+                    continue
+                text = text_out.read_text(encoding="utf-8") if text_out.is_file() else ""
+                if not text.strip():
+                    run_errors.append(True)
+                    run_blocked.append(True)
+                    continue
+                run_errors.append(False)
+                run_blocked.append(review_has_blockers(text))
+            maj = majority_blocked(run_blocked)
+            case_results[cid] = {
+                "bucket": row["bucket"],
+                "rule": row["rule"],
+                "expect_blocked": row["expect_blocked"],
+                "runs_blocked": run_blocked,
+                "run_errors": run_errors,
+                "majority_blocked": maj,
+                "ok": case_eval_ok(row["expect_blocked"], run_blocked, run_errors),
+            }
 
-    payload = build_result_payload(status="evaluated", cases=case_results)
-    out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    failed = [cid for cid, c in case_results.items() if not c["ok"]]
-    if failed:
-        print("RULE_EVAL_FAIL cases=" + ",".join(failed), file=sys.stderr)
-        return 1
-    print("RULE_EVAL_OK")
-    return 0
+        payload = build_result_payload(status="evaluated", cases=case_results)
+        out_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+        failed = [cid for cid, c in case_results.items() if not c["ok"]]
+        if failed:
+            print("RULE_EVAL_FAIL cases=" + ",".join(failed), file=sys.stderr)
+            return 1
+        print("RULE_EVAL_OK")
+        return 0
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 if __name__ == "__main__":
