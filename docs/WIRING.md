@@ -192,7 +192,7 @@ for reviewers.
           bash .themis-agent/scripts/prove_test_without_fix.sh \
             --base "origin/${{ github.base_ref }}" \
             --head HEAD \
-            --test-cmd 'python3 -m pytest -q tests/' \
+            --test-cmd 'python3 -m pytest -q tests/test_foo.py' \
             --json > prove.json
           ec=$?
           echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
@@ -226,7 +226,9 @@ Use `origin/${{ github.base_ref }}` only after `git fetch origin "${{ github.bas
 `fetch-depth: 0` is required so `base...head` diffs and checkouts succeed.
 
 Scope `--test-cmd` to **`changed_tests`** from the JSON output (or an explicit path list),
-not an entire suite — unrelated failures can yield false `proven` / `not-proven`.
+not an entire suite — unrelated failures can yield false `proven` / `not-proven`. On a
+first CI pass you may run with a broad command to collect `changed_tests`, then pin a
+scoped command in workflow YAML once paths stabilize.
 
 Only paths in `base...head` are reverted in the scratch clone; fixes outside that range stay
 at HEAD and can skew results — keep fix + test in the same PR diff.
