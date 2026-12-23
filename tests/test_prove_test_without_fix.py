@@ -45,6 +45,26 @@ class ProveMiniRepoTests(unittest.TestCase):
         after = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
         self.assertEqual(before, after)
 
+    def test_shell_wrapper_uses_caller_git_root(self) -> None:
+        repo = FIX / "proven"
+        out = subprocess.check_output(
+            [
+                "bash",
+                str(_ROOT / "scripts/prove_test_without_fix.sh"),
+                "--base",
+                "proof-base",
+                "--head",
+                "proof-head",
+                "--test-cmd",
+                "PYTHONPATH=. python3 tests/test_lib.py",
+                "--json",
+            ],
+            cwd=str(repo),
+            text=True,
+        )
+        payload = json.loads(out)
+        self.assertEqual(payload["result"], "proven")
+
 
 if __name__ == "__main__":
     unittest.main()
