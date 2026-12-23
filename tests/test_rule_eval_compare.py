@@ -14,6 +14,7 @@ from rule_eval_lib import (  # noqa: E402
     build_cases_lock,
     compare_eval,
     list_cases,
+    lock_violations,
     majority_blocked,
     review_rule_stems_from_diff,
     verdicts_from_texts,
@@ -83,6 +84,20 @@ class RuleEvalCompareTests(unittest.TestCase):
             if k == "cases.lock.json":
                 continue
             self.assertEqual(built.get(k), h, f"lock drift on {k}")
+
+    def test_lock_violations_immutability(self) -> None:
+        rule_eval = FIXTURES.parent
+        lock = json.loads((rule_eval / "cases.lock.json").read_text(encoding="utf-8"))
+        locked_rel = next(k for k in lock if k.startswith("bad/") and k.endswith("diff.txt"))
+        locked_path = f"tests/rule-eval/{locked_rel}"
+        v = lock_violations([locked_path], lock, rule_eval)
+        self.assertEqual(v, [f"immutable case changed: {locked_path}"])
+        allowed = lock_violations(
+            ["tests/rule-eval/README.md", "tests/rule-eval/fixtures/baseline-eval.json"],
+            lock,
+            rule_eval,
+        )
+        self.assertEqual(allowed, [])
 
 
 if __name__ == "__main__":

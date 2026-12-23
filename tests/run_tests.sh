@@ -523,17 +523,27 @@ python3 tests/test_rule_eval_compare.py >/dev/null \
 grep -q 'check_rule_eval_pr' docs/WIRING.md \
   && ok "WIRING documents check_rule_eval_pr in test job" \
   || no "WIRING must document rule-eval PR gate"
+chmod +x scripts/check_rule_eval_static.sh 2>/dev/null || true
 if git rev-parse --verify "${BASE_REF:-origin/main}" >/dev/null 2>&1; then
   if git diff --name-only "${BASE_REF:-origin/main}"...HEAD 2>/dev/null | grep -q '^review-rules/'; then
-    BASE_REF="${BASE_REF:-origin/main}" bash scripts/check_rule_eval_pr.sh >/dev/null \
-      && ok "check_rule_eval_pr on review-rules diff" \
-      || no "check_rule_eval_pr failed for review-rules PR"
+    if [[ -n "${CURSOR_API_KEY:-}" ]]; then
+      BASE_REF="${BASE_REF:-origin/main}" bash scripts/check_rule_eval_pr.sh >/dev/null \
+        && ok "check_rule_eval_pr on review-rules diff" \
+        || no "check_rule_eval_pr failed for review-rules PR"
+    else
+      BASE_REF="${BASE_REF:-origin/main}" bash scripts/check_rule_eval_static.sh >/dev/null \
+        && ok "check_rule_eval_static on review-rules diff (live eval in review job)" \
+        || no "check_rule_eval_static failed"
+    fi
   else
-    ok "check_rule_eval_pr skipped (no review-rules diff)"
+    ok "rule-eval PR gate skipped (no review-rules diff)"
   fi
 else
-  ok "check_rule_eval_pr skipped (no base ref)"
+  ok "rule-eval PR gate skipped (no base ref)"
 fi
+grep -q 'check_rule_eval_pr.sh' scripts/run_metered_review.sh \
+  && ok "live rule-eval wired in run_metered_review (review job key)" \
+  || no "run_metered_review must invoke check_rule_eval_pr when review-rules change"
 
 echo
 echo "Result: $PASS passed, $FAIL failed"

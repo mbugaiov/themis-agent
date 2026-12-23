@@ -77,4 +77,12 @@ if [[ ! -s "$TEXT_OUT" ]]; then
   echo "Cursor review produced no output (see build log above)." > "$TEXT_OUT"
 fi
 
+# Live rule-eval when this PR touches review-rules/ (review job has CURSOR_API_KEY).
+BASE_REF="${BASE:-origin/main}"
+if [[ -n "${CURSOR_API_KEY:-}" ]] && git rev-parse --verify "$BASE_REF" >/dev/null 2>&1; then
+  if git diff --name-only "$BASE_REF"...HEAD 2>/dev/null | grep -q '^review-rules/'; then
+    BASE_REF="$BASE_REF" bash "$ROOT/scripts/check_rule_eval_pr.sh" || AGENT_EC=1
+  fi
+fi
+
 exit "$AGENT_EC"
