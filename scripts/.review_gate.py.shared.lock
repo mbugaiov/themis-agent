@@ -4,5 +4,5 @@ fork=documented
 fork_doc=docs/THEMIS-REVIEW-GATE-DIFF.md
 shared_reference_path=shared/scripts/review_gate.py
 shared_commit=eb21fa92a098f7833e34a7a0fd1585b4f45fda21
-sha256=3e2772d79440aa970a5259f129ea6e251aca1b3fc5da0f0ce8cf173c54ea5345
-recorded_at=2026-12-23T06:15:02Z
+sha256=df77f3789e36fa149a7058ed57d075f23a5ab0b706351930eb2ac27dce074100
+recorded_at=2026-12-23T06:34:51Z
