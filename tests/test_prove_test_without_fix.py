@@ -11,7 +11,7 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(_ROOT / "scripts"))
 
-from prove_test_without_fix import prove, verdict_from_run  # noqa: E402
+from prove_test_without_fix import is_test_path, prove, verdict_from_run  # noqa: E402
 
 FIX = Path(__file__).parent / "fixtures"
 
@@ -22,6 +22,50 @@ def _run(label: str) -> dict:
 
 
 class ProveMiniRepoTests(unittest.TestCase):
+    def test_is_test_path_conventions(self) -> None:
+        self.assertTrue(is_test_path("pkg/foo_test.py"))
+        self.assertTrue(is_test_path("tests/conftest.py"))
+        self.assertTrue(is_test_path("__tests__/api.test.js"))
+
+    def test_main_exit_codes(self) -> None:
+        script = _ROOT / "scripts/prove_test_without_fix.py"
+        cmd_base = ["python3", str(script), "--base", "proof-base", "--head", "proof-head"]
+
+        proc = subprocess.run(
+            [*cmd_base, "--test-cmd", "PYTHONPATH=. python3 tests/test_lib.py",
+             "--repo", str(FIX / "proven")],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0)
+        self.assertIn("proven", proc.stdout)
+
+        proc = subprocess.run(
+            [*cmd_base, "--test-cmd", "PYTHONPATH=. python3 tests/test_lib.py",
+             "--repo", str(FIX / "not-proven")],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 2)
+        self.assertIn("not-proven", proc.stdout)
+
+        proc = subprocess.run(
+            [*cmd_base, "--test-cmd", "true", "--repo", str(FIX / "not-applicable")],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 3)
+        self.assertIn("not-applicable", proc.stdout)
+
+        proc = subprocess.run(
+            [*cmd_base, "--test-cmd", "PYTHONPATH=. python3 tests/test_lib.py",
+             "--repo", str(FIX / "inconclusive")],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("inconclusive", proc.stdout)
+
     def test_proven(self) -> None:
         p = _run("proven")
         self.assertEqual(p["result"], "proven")

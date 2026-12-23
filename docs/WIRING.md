@@ -218,6 +218,13 @@ runs `--test-cmd`, and prints JSON for reviewers.
 ```
 
 Use `origin/${{ github.base_ref }}` only after `git fetch origin "${{ github.base_ref }}"`.
+`fetch-depth: 0` is required so `base...head` diffs and checkouts succeed.
+
+Scope `--test-cmd` to **`changed_tests`** from the JSON output (or an explicit path list),
+not an entire suite — unrelated failures can yield false `proven` / `not-proven`.
+
+Only paths in `base...head` are reverted in the scratch clone; fixes outside that range stay
+at HEAD and can skew results — keep fix + test in the same PR diff.
 
 ### Exit codes and gating
 

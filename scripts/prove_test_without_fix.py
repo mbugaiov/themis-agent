@@ -28,7 +28,10 @@ def changed_paths(repo: Path, base: str, head: str) -> list[str]:
 
 def is_test_path(path: str) -> bool:
     p = path.replace("\\", "/")
-    if p.startswith("tests/") or "/tests/" in p:
+    base = p.rsplit("/", 1)[-1]
+    if p.startswith("tests/") or "/tests/" in p or "/__tests__/" in p or p.startswith("__tests__/"):
+        return True
+    if base == "conftest.py" or base.endswith("_test.py"):
         return True
     return bool(re.search(r"(?:^|/)test_[^/]+\.py$", p) or re.search(r"\.test\.[a-z]+$", p))
 
@@ -106,12 +109,33 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
         }
     scratch = Path(tempfile.mkdtemp(prefix="prove-test-"))
     try:
-        subprocess.check_call(["git", "clone", str(repo), str(scratch / "repo")], stdout=subprocess.DEVNULL)
-        wr = scratch / "repo"
-        subprocess.check_call(["git", "checkout", "-q", head], cwd=wr)
-        test_files = [p for p in paths if is_test_path(p)]
-        for p in [x for x in paths if not is_test_path(x)]:
-            subprocess.check_call(["git", "checkout", base, "--", p], cwd=wr)
+        try:
+            subprocess.check_call(
+                ["git", "clone", str(repo), str(scratch / "repo")],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.STDOUT,
+            )
+            wr = scratch / "repo"
+            subprocess.check_call(
+                ["git", "checkout", "-q", head],
+                cwd=wr,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.STDOUT,
+            )
+            test_files = [p for p in paths if is_test_path(p)]
+            for p in [x for x in paths if not is_test_path(x)]:
+                subprocess.check_call(
+                    ["git", "checkout", base, "--", p],
+                    cwd=wr,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.STDOUT,
+                )
+        except subprocess.CalledProcessError as e:
+            return {
+                "result": "inconclusive",
+                "reason": f"scratch git setup failed: {e}",
+                "changed_tests": [p for p in paths if is_test_path(p)],
+            }
         ec, out = run_test_cmd(test_cmd, wr, timeout)
         result = verdict_from_run(ec, out)
         return {
@@ -120,6 +144,10 @@ def prove(repo: Path, base: str, head: str, test_cmd: str, timeout: int) -> dict
             "changed_tests": test_files,
             "reverted_code": [p for p in paths if not is_test_path(p)],
             "tail": out[-4000:],
+            "note": (
+                "proven assumes --test-cmd exercises changed_tests; full-suite commands "
+                "may misclassify when unrelated tests fail or pass."
+            ),
         }
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
