@@ -99,6 +99,10 @@ class ProveMiniRepoTests(unittest.TestCase):
         after = subprocess.check_output(["git", "status", "--porcelain"], cwd=repo, text=True)
         self.assertEqual(before, after)
 
+    def test_verdict_pytest_failed_summary(self) -> None:
+        out = "========================= short test summary info =========================\n1 failed in 0.02s\n"
+        self.assertEqual(verdict_from_run(1, out), "proven")
+
     def test_verdict_pytest_assertion_output(self) -> None:
         out = """=========================== test session starts ============================
 FAILED tests/test_foo.py::test_bar - AssertionError: assert 0 == 1

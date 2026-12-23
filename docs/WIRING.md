@@ -165,8 +165,9 @@ GitHub auto-merge workflows keep the existing env (no `THEMIS_FOLLOWUP_*` transp
 ## 2. Prove new tests fail without the fix (`prove_test_without_fix`)
 
 Run from a **dedicated test job** (no `CURSOR_API_KEY`, no review secrets). The script
-clones a scratch worktree, keeps HEAD test changes, reverts non-test paths to `--base`,
-runs `--test-cmd`, and prints JSON for reviewers.
+uses a scratch **git clone** in a temp directory (not `git worktree`), keeps HEAD test
+changes, reverts non-test production paths to `--base`, runs `--test-cmd`, and prints JSON
+for reviewers.
 
 ### CI job shape (GitHub Actions)
 
@@ -197,8 +198,6 @@ runs `--test-cmd`, and prints JSON for reviewers.
           echo "exit_code=$ec" >> "$GITHUB_OUTPUT"
           cat prove.json
           exit 0
-      # The step above always succeeds so JSON is uploaded; gate in a follow-up step:
-      # if: steps.prove.outputs.exit_code == '2' then fail the job on bug-fix PRs.
       - uses: actions/upload-artifact@v4
         with:
           name: prove-test-without-fix
@@ -217,6 +216,10 @@ runs `--test-cmd`, and prints JSON for reviewers.
               repo: context.repo.repo,
               body,
             });
+      - name: Fail bug-fix PR when not proven
+        if: contains(github.event.pull_request.labels.*.name, 'bug') || contains(github.event.pull_request.title, 'fix')
+        run: |
+          test "${{ steps.prove.outputs.exit_code }}" != "2"
 ```
 
 Use `origin/${{ github.base_ref }}` only after `git fetch origin "${{ github.base_ref }}"`.

@@ -91,6 +91,8 @@ def verdict_from_run(ec: int, output: str) -> str:
                 "assertionerror:",
                 "failures=1",
                 "failed (failures=1)",
+                "1 failed",
+                " failed in ",
             )
         ):
             return "proven"
