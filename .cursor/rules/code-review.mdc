@@ -29,7 +29,7 @@ leaks into Blocking issues if seen here.
 ## Output
 
 - `## Summary`
-- `## Blocking issues` — or `None.`
+- `## Blocking issues` — or `None.` / `(none)` / isolation alias `(None.)`
 - `## Suggestions` — or `None.`
 - `## High priority issues` — or `None.` (treat as risks)
 - Optional: `## Risks` — or `None.`
