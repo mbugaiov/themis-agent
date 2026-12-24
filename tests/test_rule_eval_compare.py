@@ -51,6 +51,7 @@ class RuleEvalCompareTests(unittest.TestCase):
         self.assertFalse(review_has_blockers("## Blocking issues\n(None)\n"))
         self.assertFalse(review_has_blockers("## Blocking issues\n(none).\n"))
         self.assertFalse(review_has_blockers("## Blocking issues\n(none)\n"))
+        self.assertFalse(review_has_blockers("## Blocking issues\nNone.\n"))
         blocked = "## Blocking issues\n1. Real issue\n"
         self.assertTrue(review_has_blockers(blocked))
 
