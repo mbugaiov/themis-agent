@@ -44,7 +44,7 @@ def review_has_blockers(text: str) -> bool:
         return False
     section = extract_blocking_section(text)
     if section is not None:
-        if re.match(r"^(?:None|\(none\))\.?\s*$", section, re.I):
+        if re.match(r"^(?:\(None\.?\)|None\.?)\s*$", section, re.I):
             return False
         # Empty / whitespace Blocking section = incomplete review → fail
         return True
