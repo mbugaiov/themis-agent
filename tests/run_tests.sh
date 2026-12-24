@@ -82,6 +82,22 @@ bash scripts/check_review_gate.sh "$NONE_PAREN_BLOCK" >/dev/null \
   && ok "Blocking section (None.) passes gate" \
   || no "Blocking section (None.) must pass (isolation alias)"
 rm -f "$NONE_PAREN_BLOCK"
+NONE_PAREN_ONLY_BLOCK=$(mktemp)
+cat > "$NONE_PAREN_ONLY_BLOCK" <<'EOF'
+## Summary
+Isolation pass.
+
+## Blocking issues
+
+(None)
+
+## Suggestions
+None.
+EOF
+bash scripts/check_review_gate.sh "$NONE_PAREN_ONLY_BLOCK" >/dev/null \
+  && ok "Blocking section (None) passes gate" \
+  || no "Blocking section (None) must pass"
+rm -f "$NONE_PAREN_ONLY_BLOCK"
 NONE_PAREN_DOT_BLOCK=$(mktemp)
 cat > "$NONE_PAREN_DOT_BLOCK" <<'EOF'
 ## Summary

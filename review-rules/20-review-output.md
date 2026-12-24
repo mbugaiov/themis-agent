@@ -14,7 +14,7 @@ Or a single-line: `LGTM - no blocking issues found.` (only when Blocking would b
 ## Gate
 
 CI runs `check_review_gate.sh` on `review.md`. Non-empty **Blocking issues** fails
-`review (Themis)`. Empty Blocking section (header with no `None.` / bullets) also fails.
+`review (Themis)`. Empty Blocking section (header with no empty-blocking alias—`None.`, `(none)`, `(None.)`, etc.—and no bullets) also fails.
 
 ## Isolation
 
