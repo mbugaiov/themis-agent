@@ -3,7 +3,7 @@
 Every Themis review comment / `review.md` must use these sections (exact headers):
 
 - `## Summary`
-- `## Blocking issues` — or `None.`
+- `## Blocking issues` — or `None.` / `(none)` / isolation alias `(None.)`
 - `## Suggestions` — or `None.`
 - `## High priority issues` — or `None.`
 - `## Risks` — or `None.`
