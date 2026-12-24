@@ -66,6 +66,54 @@ bash scripts/check_review_gate.sh "$NONE_BLOCK" >/dev/null \
   && ok "Blocking section (none) passes gate" \
   || no "Blocking section (none) must pass like None"
 rm -f "$NONE_BLOCK"
+NONE_PAREN_BLOCK=$(mktemp)
+cat > "$NONE_PAREN_BLOCK" <<'EOF'
+## Summary
+Isolation pass.
+
+## Blocking issues
+
+(None.)
+
+## Suggestions
+None.
+EOF
+bash scripts/check_review_gate.sh "$NONE_PAREN_BLOCK" >/dev/null \
+  && ok "Blocking section (None.) passes gate" \
+  || no "Blocking section (None.) must pass (isolation alias)"
+rm -f "$NONE_PAREN_BLOCK"
+NONE_PAREN_ONLY_BLOCK=$(mktemp)
+cat > "$NONE_PAREN_ONLY_BLOCK" <<'EOF'
+## Summary
+Isolation pass.
+
+## Blocking issues
+
+(None)
+
+## Suggestions
+None.
+EOF
+bash scripts/check_review_gate.sh "$NONE_PAREN_ONLY_BLOCK" >/dev/null \
+  && ok "Blocking section (None) passes gate" \
+  || no "Blocking section (None) must pass"
+rm -f "$NONE_PAREN_ONLY_BLOCK"
+NONE_PAREN_DOT_BLOCK=$(mktemp)
+cat > "$NONE_PAREN_DOT_BLOCK" <<'EOF'
+## Summary
+Legacy isolation.
+
+## Blocking issues
+
+(none).
+
+## Suggestions
+None.
+EOF
+bash scripts/check_review_gate.sh "$NONE_PAREN_DOT_BLOCK" >/dev/null \
+  && ok "Blocking section (none). passes gate" \
+  || no "Blocking section (none). must remain valid"
+rm -f "$NONE_PAREN_DOT_BLOCK"
 # LGTM after a real Blocking body (intervening ##) must not override blockers.
 LGTM_AFTER=$(mktemp)
 cat > "$LGTM_AFTER" <<'EOF'

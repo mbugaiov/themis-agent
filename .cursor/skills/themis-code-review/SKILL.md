@@ -16,5 +16,8 @@ description: How to run Themis isolation as a sub-step of in-repo code review. U
 3. Merge Isolation blockers into `## Blocking issues` (or fail a dedicated scan job).
 4. `check_review_gate.sh review.md` must pass.
 
+Empty Blocking section: use documented aliases (`None.`, `(none).`, `(None.)`, …) per
+`review-rules/20-review-output.md` — never leave `## Blocking issues` blank.
+
 Do **not** delete or override project-specific local CR rules, and do **not**
 weaken the shared tests MUST-HAVE. See `docs/WIRING.md` and `review-rules/README.md`.

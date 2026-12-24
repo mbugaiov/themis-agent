@@ -48,6 +48,9 @@ Prefer folding into the parent gate:
 - `path:line` — isolation: …
 ```
 
+When there are no isolation findings, use an empty-blocking alias under that header (same
+contract as `review-rules/20-review-output.md`), e.g. `(None.)` or `None.` — not a bare empty section.
+
 Or intermediate:
 
 ```markdown

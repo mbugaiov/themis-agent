@@ -45,6 +45,16 @@ class RuleEvalCompareTests(unittest.TestCase):
         # Empty runs marked as errors must fail even if majority_blocked would match.
         self.assertFalse(case_eval_ok(True, [True, True, True], [True, False, False]))
 
+    def test_review_has_blockers_empty_spellings(self) -> None:
+        empty = "## Summary\nx\n\n## Blocking issues\n(None.)\n"
+        self.assertFalse(review_has_blockers(empty))
+        self.assertFalse(review_has_blockers("## Blocking issues\n(None)\n"))
+        self.assertFalse(review_has_blockers("## Blocking issues\n(none).\n"))
+        self.assertFalse(review_has_blockers("## Blocking issues\n(none)\n"))
+        self.assertFalse(review_has_blockers("## Blocking issues\nNone.\n"))
+        blocked = "## Blocking issues\n1. Real issue\n"
+        self.assertTrue(review_has_blockers(blocked))
+
     def test_verdicts_from_recorded_texts(self) -> None:
         lgtm = "LGTM - no blocking issues found."
         blocked = "## Summary\nx\n\n## Blocking issues\n1. Missing tests\n"

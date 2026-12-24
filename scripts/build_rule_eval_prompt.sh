@@ -58,14 +58,8 @@ $(cat "$CASE_DIR/diff.txt")
 \`\`\`
 
 ## Required output format
-Use exactly these sections (see review-rules/20-review-output.md):
-- \`## Summary\`
-- \`## Blocking issues\` — bullets or \`None.\`
-- \`## Suggestions\` — or \`None.\`
-- \`## High priority issues\` — or \`None.\`
-- \`## Risks\` — or \`None.\`
-
-Or a single line \`LGTM - no blocking issues found.\` only when there are no blockers.
+Follow review-rules/20-review-output.md (inlined below) for section headers and empty-blocking aliases.
+When there are no blocking issues, write \`None.\` (or another documented empty-blocking alias) under \`## Blocking issues\`, or use the single-line \`LGTM - no blocking issues found.\` verdict — never leave the Blocking section blank.
 
 EOF
 

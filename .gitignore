@@ -1,5 +1,6 @@
 isolation-review.md
 review.md
+rule-eval-pr.exit
 *.err
 
 __pycache__/
