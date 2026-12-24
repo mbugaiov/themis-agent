@@ -3,7 +3,7 @@
 Every Themis review comment / `review.md` must use these sections (exact headers):
 
 - `## Summary`
-- `## Blocking issues` — or `None.` / `(none)` / `(None)` / isolation alias `(None.)`
+- `## Blocking issues` — or `None.` / `(none)` / `(none).` / `(None)` / isolation alias `(None.)`
 - `## Suggestions` — or `None.`
 - `## High priority issues` — or `None.`
 - `## Risks` — or `None.`
@@ -14,7 +14,7 @@ Or a single-line: `LGTM - no blocking issues found.` (only when Blocking would b
 ## Gate
 
 CI runs `check_review_gate.sh` on `review.md`. Non-empty **Blocking issues** fails
-`review (Themis)`. Empty Blocking section (header with no empty-blocking alias—`None.`, `(none)`, `(None.)`, etc.—and no bullets) also fails.
+`review (Themis)`. Empty Blocking section (header with no empty-blocking alias—`None.`, `(none)`, `(none).`, `(None.)`, etc.—and no bullets) also fails.
 
 ## Isolation
 
