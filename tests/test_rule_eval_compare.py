@@ -48,6 +48,7 @@ class RuleEvalCompareTests(unittest.TestCase):
     def test_review_has_blockers_empty_spellings(self) -> None:
         empty = "## Summary\nx\n\n## Blocking issues\n(None.)\n"
         self.assertFalse(review_has_blockers(empty))
+        self.assertFalse(review_has_blockers("## Blocking issues\n(None)\n"))
         self.assertFalse(review_has_blockers("## Blocking issues\n(none).\n"))
         self.assertFalse(review_has_blockers("## Blocking issues\n(none)\n"))
         blocked = "## Blocking issues\n1. Real issue\n"
