@@ -25,6 +25,8 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
 ```yaml
   review:
     name: review (Themis)
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -179,7 +181,7 @@ for reviewers.
     name: prove tests without fix
     needs: [test]   # run after unit tests; not in review (Themis)
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest   # not on ubuntu-slim pilot; see CI-RUNNERS.md
     steps:
       - uses: actions/checkout@v4
         with:
