@@ -7,6 +7,8 @@ Every engine and product PR should show **two** distinct checks (plus gate/tests
 | `review (Themis)` | **Central pack** `themis-agent/review-rules/[0-9]*.md` (via `build_review_prompt.sh`) **+** local `.cursor/rules/code-review.mdc` |
 | `isolation (Themis)` | Portable isolation — checkout `themis-agent`, run `ci_isolation.sh` |
 
+Runner cost pilot (`ubuntu-slim` for review/isolation): [CI-RUNNERS.md](./CI-RUNNERS.md).
+
 ## 0. Centralized review rules (no copy-paste across engines)
 
 Canonical pack: [`review-rules/`](../review-rules/README.md).
