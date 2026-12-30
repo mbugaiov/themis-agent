@@ -7,6 +7,8 @@ Every engine and product PR should show **two** distinct checks (plus gate/tests
 | `review (Themis)` | **Central pack** `themis-agent/review-rules/[0-9]*.md` (via `build_review_prompt.sh`) **+** local `.cursor/rules/code-review.mdc` |
 | `isolation (Themis)` | Portable isolation — checkout `themis-agent`, run `ci_isolation.sh` |
 
+Runner cost pilot (`ubuntu-slim` for review/isolation): [CI-RUNNERS.md](./CI-RUNNERS.md).
+
 ## 0. Centralized review rules (no copy-paste across engines)
 
 Canonical pack: [`review-rules/`](../review-rules/README.md).
@@ -23,6 +25,8 @@ Canonical pack: [`review-rules/`](../review-rules/README.md).
 ```yaml
   review:
     name: review (Themis)
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,7 +81,8 @@ Add a parallel job in `.github/workflows/code-review.yml`:
   isolation:
     name: isolation (Themis)
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -176,7 +181,7 @@ for reviewers.
     name: prove tests without fix
     needs: [test]   # run after unit tests; not in review (Themis)
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest   # not on ubuntu-slim pilot; see CI-RUNNERS.md
     steps:
       - uses: actions/checkout@v4
         with:
