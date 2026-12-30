@@ -77,7 +77,8 @@ Add a parallel job in `.github/workflows/code-review.yml`:
   isolation:
     name: isolation (Themis)
     if: github.event.pull_request.draft == false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
